@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>QuickPrint</title>
+<title>PaperDrop</title>
 <meta name="claude:search" content="A print shop kiosk. Drop a file, choose colour or black and white, single or back-to-back, pay by cash or GPay, then wait for admin approval. Includes a demo admin panel and queue.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b6ef3">
@@ -79,15 +79,16 @@ main{max-width:430px;min-height:100vh;background:var(--bg);padding:0 18px 28px;p
 .lock input{width:100%;padding:14px 18px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 #pe{color:#dc2626;margin:8px 0 0;min-height:1.4em;font-size:.9rem}
 .oq{list-style:none;padding:0;margin:0 0 10px}.oq li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;font-size:.92rem}.oq b{display:block}
+.ar{display:flex;gap:10px;margin-top:10px}.ar button{flex:1;padding:10px;border-radius:999px;border:0;font:inherit;font-weight:700;cursor:pointer;color:#fff}.ar .yes{background:#16a34a}.ar .no{background:#dc2626}
 </style>
 </head>
 <body>
 <main>
-<header class="appbar"><button id="back" hidden aria-label="Back">‹</button><div class="logo">🖨️</div><b>QuickPrint</b><span id="step"></span><div class="prog"><i id="bar"></i></div></header>
+<header class="appbar"><button id="back" hidden aria-label="Back">‹</button><div class="logo">🖨️</div><b>PaperDrop</b><span id="step"></span><div class="prog"><i id="bar"></i></div></header>
 <section class="page on" id="p0">
   <h1>Welcome</h1>
   <p class="sub">Who is using the app?</p>
-  <button class="role" id="rc"><div class="rt"><span class="hl">Customer</span></div><small>Print your files</small></button>
+  <button class="role" id="rc"><div class="rt">Customer</div><small>Print your files</small></button>
   <button class="role" id="ro"><div class="rt">Shop owner &#128274;</div><small>Password required</small></button>
   <div class="lock" id="lk" hidden>
     <label for="pw">Enter owner password</label>
@@ -148,17 +149,18 @@ main{max-width:430px;min-height:100vh;background:var(--bg);padding:0 18px 28px;p
   <h1>Shop owner</h1>
   <p class="sub" id="oc"></p>
   <ul class="oq" id="oq"></ul>
-  <button class="next ready" id="oapp">Approve next job</button>
   <button class="next ready" id="olog" style="position:static;margin-top:12px;background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none">Lock and log out</button>
 </section>
 
 <section class="page center" id="p5">
   <div id="wait">
     <div class="spin"></div>
-    <h1>Waiting for admin approval</h1>
+    <h1>Waiting for shop owner permission</h1>
+    <p class="sub">Your order request has been sent to the shop owner.</p>
     <p class="sub" id="wsum"></p>
     <p id="pos"></p>
   </div>
+  <div id="no" hidden><h1>Request declined</h1><p class="sub">The shop owner did not allow this order. Please ask at the counter.</p><button class="next ready" id="again2">Try again</button></div>
   <div id="ok" hidden>
     <div class="done"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
     <h1>Your printout has been delivered</h1>
@@ -209,6 +211,7 @@ function waiting(){return ld("qp_q",[])}
 function render(){
   var q=waiting();
   if(!mine)return;
+  if(ld("qp_no",[]).indexOf(mine.id)>-1){$("wait").hidden=true;$("no").hidden=false;mine=null;clearInterval(poll);return}
   if(ld("qp_done",[]).indexOf(mine.id)>-1){
     var nx=q[0];
     $("wait").hidden=true;$("ok").hidden=false;
@@ -218,24 +221,27 @@ function render(){
   var n=q.findIndex(function(j){return j.id===mine.id});
   $("pos").textContent=n>0?n+" "+(n===1?"person is":"people are")+" ahead of you in the queue.":"You are next.";
 }
+function decide(id,ok){var q=waiting(),i=q.findIndex(function(j){return j.id===id});if(i<0)return;q.splice(i,1);sv("qp_q",q);var k=ok?"qp_done":"qp_no",d=ld(k,[]);d.push(id);sv(k,d);oRender()}
 function oRender(){
   var q=waiting(),ul=$("oq");ul.innerHTML="";
-  q.forEach(function(j){var li=document.createElement("li"),b=document.createElement("b");b.textContent="#"+j.id+" "+j.name;li.appendChild(b);li.appendChild(document.createTextNode(j.opt));ul.appendChild(li)});
-  $("oc").textContent=q.length?q.length+" job"+(q.length>1?"s":"")+" waiting":"No jobs waiting";
-  $("oapp").disabled=!q.length;$("oapp").classList.toggle("ready",q.length>0);
+  q.forEach(function(j){var li=document.createElement("li"),b=document.createElement("b");b.textContent="New request #"+j.id+": "+j.name;li.appendChild(b);li.appendChild(document.createTextNode(j.opt));
+    var r=document.createElement("div");r.className="ar";
+    [["Allow",1],["Decline",0]].forEach(function(a){var x=document.createElement("button");x.textContent=a[0];x.className=a[1]?"yes":"no";x.onclick=function(){decide(j.id,!!a[1])};r.appendChild(x)});
+    li.appendChild(r);ul.appendChild(li)});
+  $("oc").textContent=q.length?q.length+" request"+(q.length>1?"s":"")+" waiting for your permission":"No requests waiting";
 }
 $("n2").onclick=function(){
   var id=ld("qp_tok",14);sv("qp_tok",id+1);
   mine={id:id,name:file.name,opt:sel.color+", "+sel.sides+", "+sel.pay+", "+pages+" pg, "+money()};
   var q=waiting();q.push(mine);sv("qp_q",q);
-  $("wsum").textContent=mine.opt;$("wait").hidden=false;$("ok").hidden=true;
+  $("wsum").textContent=mine.opt;$("wait").hidden=false;$("ok").hidden=true;$("no").hidden=true;
   show("p5");render();clearInterval(poll);poll=setInterval(render,1000);
 };
 $("rc").onclick=function(){$("lk").hidden=true;show("p1")};
 $("ro").onclick=function(){$("lk").hidden=false;$("pw").value="";$("pe").textContent="";$("pw").focus()};
 $("pgo").onclick=function(){if($("pw").value===PASS){$("lk").hidden=true;show("p6");oRender();clearInterval(opoll);opoll=setInterval(oRender,1000)}else{$("pe").textContent="Wrong password. Try again."}};
 $("pw").onkeydown=function(e){if(e.key==="Enter")$("pgo").click()};
-$("oapp").onclick=function(){var q=waiting(),j=q.shift();if(!j)return;sv("qp_q",q);var d=ld("qp_done",[]);d.push(j.id);sv("qp_done",d);oRender()};
+$("again2").onclick=function(){$("again").click()};
 $("olog").onclick=function(){show("p0")};
 $("again").onclick=function(){file=null;inp.value="";drop.classList.remove("has");
   $("dtxt").textContent="Drop your file here";$("dsub").textContent="or tap to choose a file";
