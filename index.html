@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>PaperDrop</title>
-<meta name="claude:search" content="A print shop kiosk. Drop a file, choose colour or black and white, single or back-to-back, pay by cash or GPay, then wait for admin approval. Includes a demo admin panel and queue.">
+<meta name="claude:search" content="A print shop kiosk. Drop one or more files, choose page range, copies, A4/A3/Legal paper, colour or black and white, single or back-to-back, pay by cash or a GPay UPI QR code, then wait for the owner to approve and mark it printed. Includes an owner panel with order history and daily earnings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b6ef3">
 <meta name="mobile-web-app-capable" content="yes">
@@ -80,6 +80,16 @@ main{max-width:430px;min-height:100vh;background:var(--bg);padding:0 18px 28px;p
 #pe{color:#dc2626;margin:8px 0 0;min-height:1.4em;font-size:.9rem}
 .oq{list-style:none;padding:0;margin:0 0 10px}.oq li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;font-size:.92rem}.oq b{display:block}
 .ar{display:flex;gap:10px;margin-top:10px}.ar button{flex:1;padding:10px;border-radius:999px;border:0;font:inherit;font-weight:700;cursor:pointer;color:#fff}.ar .yes{background:#16a34a}.ar .no{background:#dc2626}
+.chips{display:flex;gap:8px}.chip{flex:1;padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.chip small{display:block;color:var(--mute);font-weight:600;font-size:.75rem}.chip[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}.chip[aria-pressed=true] small{color:#fff}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0}.fc>b{display:block;overflow-wrap:anywhere}.fc .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:.9rem}.fc input[type=text]{width:100%;margin-top:6px;padding:10px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}.fc .sum{margin:8px 0 0}
+.st{display:flex;align-items:center;gap:8px}.st button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem;cursor:pointer}.st b{min-width:28px;text-align:center}
+.fl{list-style:none;padding:0;margin:12px 0 0}.fl li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem}.fl button{border:0;background:none;color:#dc2626;font:inherit;font-weight:700;cursor:pointer}
+.fld{display:block;width:100%;padding:14px 18px;margin-bottom:10px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.upi{display:none;text-align:center;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}.upi.on{display:block}.qr{display:inline-block;background:#fff;color:#12263f;padding:10px;border-radius:12px}.upi a{display:inline-block;margin-top:6px;padding:12px 22px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none}
+.err{color:#dc2626;min-height:1.4em;font-size:.9rem;margin:6px 0}
+.earn{background:var(--acc);color:#fff;border-radius:18px;padding:14px;margin-bottom:12px}.earn b{font-size:1.6rem;display:block}.earn small{opacity:.95}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.75rem;font-weight:700;margin-right:6px;background:var(--line);color:var(--ink)}.tag.g{background:var(--okbg);color:var(--ok)}
+.ar .mk{background:var(--acc)}
 </style>
 </head>
 <body>
@@ -88,6 +98,7 @@ main{max-width:430px;min-height:100vh;background:var(--bg);padding:0 18px 28px;p
 <section class="page on" id="p0">
   <h1>Welcome</h1>
   <p class="sub">Who is using the app?</p>
+  <p class="sub" id="setup" role="alert" style="color:#dc2626" hidden>Setup needed: paste your Firebase settings into this file.</p>
   <button class="role" id="rc"><div class="rt">Customer</div><small>Print your files</small></button>
   <button class="role" id="ro"><div class="rt">Shop owner &#128274;</div><small>Password required</small></button>
   <div class="lock" id="lk" hidden>
@@ -100,15 +111,16 @@ main{max-width:430px;min-height:100vh;background:var(--bg);padding:0 18px 28px;p
 
 <section class="page" id="p1">
   <h1>New print</h1>
-  <p class="sub">Drop your file to start your printout.</p>
+  <p class="sub">Drop one or more files to start your printout.</p>
   <div class="bar">
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop your file or tap to choose one">
       <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
-      <b id="dtxt">Drop your file here</b>
-      <small id="dsub">or tap to choose a file</small>
-      <input type="file" id="file" hidden>
+      <b id="dtxt">Drop your files here</b>
+      <small id="dsub">or tap to choose files</small>
+      <input type="file" id="file" multiple hidden>
     </div>
   </div>
+  <ul class="fl" id="fl"></ul>
   <button class="next" id="n1" disabled>Next</button>
 </section>
 
@@ -123,14 +135,22 @@ main{max-width:430px;min-height:100vh;background:var(--bg);padding:0 18px 28px;p
 </section>
 
 <section class="page" id="p3">
-  <h1>Choose sides</h1>
-  <p class="sub">How should it be printed?</p>
+  <h1>Print details</h1>
+  <p class="sub">Sides, paper size, pages and copies.</p>
   <div class="opts" data-group="sides">
     <button class="opt" aria-pressed="true" data-v="Single side" data-p="1"><div class="circle"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg></div><span>Single side print<br><small>₹1 per page</small></span></button>
     <button class="opt" aria-pressed="false" data-v="Back to back" data-p="0.5"><div class="circle"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="16" rx="2"/><rect x="9" y="4" width="11" height="16" rx="2"/></svg></div><span>Back to back print<br><small>₹0.5 per page</small></span></button>
   </div>
-  <div class="pg"><button id="pm" aria-label="Fewer pages">−</button><b id="pn">1</b><button id="pp" aria-label="More pages">+</button><span>pages</span></div>
+  <h2>Paper size</h2>
+  <div class="chips" id="sz">
+    <button class="chip" aria-pressed="true" data-s="A4">A4<small></small></button>
+    <button class="chip" aria-pressed="false" data-s="A3">A3<small></small></button>
+    <button class="chip" aria-pressed="false" data-s="Legal">Legal<small></small></button>
+  </div>
+  <h2>Your files</h2>
+  <div id="fcs"></div>
   <p id="tot"></p>
+  <p class="err center" id="e3" role="alert"></p>
   <button class="next ready" id="n3">Next</button>
 </section>
 
@@ -141,14 +161,28 @@ main{max-width:430px;min-height:100vh;background:var(--bg);padding:0 18px 28px;p
     <button class="opt" aria-pressed="true" data-v="Cash"><div class="circle">Cash</div><span>Pay in cash</span></button>
     <button class="opt" aria-pressed="false" data-v="GPay"><div class="circle">GPay</div><span>Pay with GPay</span></button>
   </div>
+  <div class="upi" id="upi">
+    <div class="qr" id="qr"></div>
+    <p class="sum">Scan with GPay or any UPI app to pay <b id="uamt"></b></p>
+    <a id="upay" href="#">Open GPay / UPI app</a>
+    <p class="sum">Pay first, then tap Proceed.</p>
+  </div>
+  <h2>Your details</h2>
+  <input class="fld" id="cn" type="text" placeholder="Your name" autocomplete="name" aria-label="Your name">
+  <input class="fld" id="cp" type="tel" placeholder="Phone number" autocomplete="tel" aria-label="Phone number">
+  <p class="sum">Enter your name or phone number so the shop can find your order.</p>
   <h2 id="ptot"></h2>
+  <p class="err center" id="e4" role="alert"></p>
   <button class="next ready" id="n2">Proceed</button>
 </section>
 
 <section class="page" id="p6">
   <h1>Shop owner</h1>
   <p class="sub" id="oc"></p>
+  <div id="oe"></div>
   <ul class="oq" id="oq"></ul>
+  <h2>Order history</h2>
+  <ul class="oq" id="oh"></ul>
   <button class="next ready" id="olog" style="position:static;margin-top:12px;background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none">Lock and log out</button>
 </section>
 
@@ -162,90 +196,166 @@ main{max-width:430px;min-height:100vh;background:var(--bg);padding:0 18px 28px;p
   </div>
   <div id="no" hidden><h1>Request declined</h1><p class="sub">The shop owner did not allow this order. Please ask at the counter.</p><button class="next ready" id="again2">Try again</button></div>
   <div id="ok" hidden>
-    <div class="done"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
-    <h1>Your printout has been delivered</h1>
+    <div class="spin" id="okspin"></div>
+    <div class="done" id="okdone" style="display:none"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
+    <h1 id="okh">Order accepted</h1>
     <p class="sub" id="nextq"></p>
-    <button class="next ready" id="again">Print another file</button>
+    <button class="next ready" id="again" style="display:none">Print another file</button>
   </div>
 </section>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-firestore-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-var file=null,sel={color:"Colour",sides:"Single side",pay:"Cash"},price={color:5,sides:1},pages=1,queue=[],mine=null,tok=14,timer;
+/* SHOP SETTINGS: set your UPI ID, and the paper size price multipliers (A4 is the base price) */
+var UPI_ID="PASTE_UPI_ID",SHOP_NAME="PaperDrop",SIZES={A4:1,A3:2,Legal:1.5};
+var files=[],sel={color:"Colour",sides:"Single side",pay:"Cash",size:"A4"},price={color:5,sides:1},queue=[],mine=null,tok=14,timer;
 function $(i){return document.getElementById(i)}
 var steps={p1:1,p2:2,p3:3,p4:4,p5:5},prev={p1:"p0",p2:"p1",p3:"p2",p4:"p3",p6:"p0"};
 function show(p){if(p!=="p6")clearInterval(opoll);["p0","p1","p2","p3","p4","p5","p6"].forEach(function(x){$(x).classList.toggle("on",x===p)});$("step").textContent=steps[p]?"Step "+steps[p]+" of 5":"";$("bar").style.width=((steps[p]||0)*20)+"%";$("back").hidden=!prev[p];$("back").dataset.to=prev[p]||"";window.scrollTo(0,0)}
 $("back").onclick=function(){show($("back").dataset.to)};
-$("n2a").onclick=function(){show("p3")};
-$("n3").onclick=function(){show("p4")};
-function money(){var t=(price.color+price.sides)*pages;return "₹"+(t%1?t.toFixed(2):t)}
-function upd(){$("pn").textContent=pages;$("tot").textContent=pages+" page"+(pages>1?"s":"")+" × ₹"+(price.color+price.sides)+" = "+money();$("ptot").textContent="Amount to pay: "+money()}
-$("pm").onclick=function(){if(pages>1){pages--;upd()}};
-$("pp").onclick=function(){if(pages<500){pages++;upd()}};
-upd();
-var drop=$("drop"),inp=$("file");
-function setFile(f){
-  if(!f)return;file=f;
-  drop.classList.add("has");
-  $("dtxt").textContent=f.name;$("dsub").textContent="File ready";
-  $("n1").disabled=false;$("n1").classList.add("ready");
+$("n2a").onclick=function(){fcRender();show("p3")};
+$("n3").onclick=function(){if(files.some(function(F){return cnt(F)<0})){$("e3").textContent="Please fix the page range shown in red.";return}$("e3").textContent="";show("p4");payUI()};
+function fmt(n){n=Math.round(n*100)/100;return "₹"+(n%1?n.toFixed(2):n)}
+function cnt(F){var s=F.range.replace(/\s/g,"");if(!s)return F.pages;var set={},ok=true;s.split(",").forEach(function(p){if(!p)return;var m=/^(\d+)(?:-(\d+))?$/.exec(p);if(!m){ok=false;return}var a=+m[1],b=m[2]?+m[2]:a;if(a<1||b<a||b>F.pages){ok=false;return}for(var k=a;k<=b;k++)set[k]=1});var n=Object.keys(set).length;return ok&&n?n:-1}
+function per(){return(price.color+price.sides)*SIZES[sel.size]}
+function sheets(){var t=0;files.forEach(function(F){var n=cnt(F);if(n>0)t+=n*F.copies});return t}
+function total(){var t=0;files.forEach(function(F){var n=cnt(F);if(n>0)t+=n*F.copies*per()});return Math.round(t*100)/100}
+function money(){return fmt(total())}
+function upd(){
+  files.forEach(function(F){if(!F.el)return;var n=cnt(F);
+    F.el.style.color=n<0?"#dc2626":"";
+    F.el.textContent=n<0?"Check the page range (this file has "+F.pages+" page"+(F.pages>1?"s":"")+")":n+" page"+(n>1?"s":"")+" × "+F.copies+" cop"+(F.copies>1?"ies":"y")+" = "+fmt(n*F.copies*per())});
+  document.querySelectorAll("#sz .chip").forEach(function(c){c.querySelector("small").textContent=fmt((price.color+price.sides)*SIZES[c.dataset.s])+" / page"});
+  $("tot").textContent="Total: "+sheets()+" page"+(sheets()===1?"":"s")+" = "+money();
+  $("ptot").textContent="Amount to pay: "+money();
 }
+function stepRow(label,F,key,min,max){var r=document.createElement("div"),l=document.createElement("span"),s=document.createElement("div"),m=document.createElement("button"),v=document.createElement("b"),p=document.createElement("button");
+  r.className="row";s.className="st";l.textContent=label;m.textContent="−";p.textContent="+";v.textContent=F[key];
+  m.setAttribute("aria-label","Fewer "+label.toLowerCase());p.setAttribute("aria-label","More "+label.toLowerCase());
+  m.onclick=function(){if(F[key]>min){F[key]--;v.textContent=F[key];upd()}};
+  p.onclick=function(){if(F[key]<max){F[key]++;v.textContent=F[key];upd()}};
+  s.appendChild(m);s.appendChild(v);s.appendChild(p);r.appendChild(l);r.appendChild(s);return r}
+function fcRender(){var box=$("fcs");box.innerHTML="";files.forEach(function(F){
+  var c=document.createElement("div"),b=document.createElement("b"),lb=document.createElement("div"),t=document.createElement("input");
+  c.className="fc";b.textContent=F.f.name;c.appendChild(b);
+  c.appendChild(stepRow("Pages in file",F,"pages",1,500));
+  lb.className="row";lb.textContent="Print only certain pages (blank = all)";c.appendChild(lb);
+  t.type="text";t.placeholder="e.g. 1-5, 8";t.value=F.range;t.setAttribute("aria-label","Pages to print for "+F.f.name);t.oninput=function(){F.range=t.value;upd()};c.appendChild(t);
+  c.appendChild(stepRow("Copies",F,"copies",1,99));
+  F.el=document.createElement("p");F.el.className="sum";c.appendChild(F.el);box.appendChild(c)});upd()}
+document.querySelectorAll("#sz .chip").forEach(function(c){c.onclick=function(){document.querySelectorAll("#sz .chip").forEach(function(o){o.setAttribute("aria-pressed","false")});c.setAttribute("aria-pressed","true");sel.size=c.dataset.s;upd()}});
+var drop=$("drop"),inp=$("file");
+function renderFl(){var ul=$("fl");ul.innerHTML="";files.forEach(function(F,i){var li=document.createElement("li"),n=document.createElement("span"),x=document.createElement("button");
+  n.textContent=F.f.name;n.style.overflowWrap="anywhere";x.textContent="Remove";x.setAttribute("aria-label","Remove "+F.f.name);x.onclick=function(){files.splice(i,1);renderFl()};li.appendChild(n);li.appendChild(x);ul.appendChild(li)});
+  var has=files.length>0;drop.classList.toggle("has",has);
+  $("dtxt").textContent=has?files.length+" file"+(files.length>1?"s":"")+" added":"Drop your files here";
+  $("dsub").textContent=has?"Tap to add more files":"or tap to choose files";
+  $("n1").disabled=!has;$("n1").classList.toggle("ready",has)}
+function addFiles(list){Array.prototype.forEach.call(list||[],function(f){files.push({f:f,pages:1,range:"",copies:1})});renderFl()}
+function payUI(){var on=sel.pay==="GPay";$("upi").classList.toggle("on",on);if(!on)return;
+  $("uamt").textContent=money();
+  if(UPI_ID==="PASTE_UPI_ID"){$("qr").textContent="Shop UPI ID is not set yet.";$("upay").style.display="none";return}
+  var l="upi://pay?pa="+encodeURIComponent(UPI_ID)+"&pn="+encodeURIComponent(SHOP_NAME)+"&am="+total()+"&cu=INR&tn="+encodeURIComponent("PaperDrop order");
+  $("upay").href=l;$("upay").style.display="";$("qr").innerHTML="";
+  if(typeof QRCode==="undefined"){$("qr").textContent="QR unavailable. Use the button below.";return}
+  new QRCode($("qr"),{text:l,width:190,height:190,correctLevel:QRCode.CorrectLevel.M})}
+function notify(t,b){try{if(navigator.vibrate)navigator.vibrate([250,100,250]);document.title="✅ "+t;if("Notification" in window&&Notification.permission==="granted")new Notification(t,{body:b})}catch(e){}}
+upd();
 drop.onclick=function(){inp.click()};
 drop.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click()}};
-inp.onchange=function(){setFile(inp.files[0])};
+inp.onchange=function(){addFiles(inp.files);inp.value=""};
 ["dragenter","dragover"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add("over")})});
 ["dragleave","drop"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove("over")})});
-drop.addEventListener("drop",function(e){setFile(e.dataTransfer.files[0])});
-$("n1").onclick=function(){if(!file)return;$("fname").textContent=file.name;show("p2")};
+drop.addEventListener("drop",function(e){addFiles(e.dataTransfer.files)});
+$("n1").onclick=function(){if(!files.length)return;$("fname").textContent=files.length+" file"+(files.length>1?"s":"")+": "+files.map(function(F){return F.f.name}).join(", ");show("p2")};
 document.querySelectorAll("[data-group]").forEach(function(g){
   g.querySelectorAll(".opt").forEach(function(b){
     b.onclick=function(){
       g.querySelectorAll(".opt").forEach(function(o){o.setAttribute("aria-pressed","false")});
-      b.setAttribute("aria-pressed","true");sel[g.dataset.group]=b.dataset.v;if(b.dataset.p)price[g.dataset.group]=parseFloat(b.dataset.p);upd();
+      b.setAttribute("aria-pressed","true");sel[g.dataset.group]=b.dataset.v;if(b.dataset.p)price[g.dataset.group]=parseFloat(b.dataset.p);upd();payUI();
     };
   });
 });
-var mem={},PASS="owner123",poll,opoll;
-function ld(k,d){try{var v=localStorage.getItem(k);if(v)return JSON.parse(v)}catch(e){}return mem[k]!==undefined?mem[k]:d}
-function sv(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function waiting(){return ld("qp_q",[])}
-function render(){
-  var q=waiting();
-  if(!mine)return;
-  if(ld("qp_no",[]).indexOf(mine.id)>-1){$("wait").hidden=true;$("no").hidden=false;mine=null;clearInterval(poll);return}
-  if(ld("qp_done",[]).indexOf(mine.id)>-1){
-    var nx=q[0];
-    $("wait").hidden=true;$("ok").hidden=false;
-    $("nextq").textContent=nx?"Next in the queue: #"+nx.id+" "+nx.name+".":"No one else is waiting.";
-    mine=null;clearInterval(poll);return;
-  }
-  var n=q.findIndex(function(j){return j.id===mine.id});
-  $("pos").textContent=n>0?n+" "+(n===1?"person is":"people are")+" ahead of you in the queue.":"You are next.";
-}
-function decide(id,ok){var q=waiting(),i=q.findIndex(function(j){return j.id===id});if(i<0)return;q.splice(i,1);sv("qp_q",q);var k=ok?"qp_done":"qp_no",d=ld(k,[]);d.push(id);sv(k,d);oRender()}
-function oRender(){
-  var q=waiting(),ul=$("oq");ul.innerHTML="";
-  q.forEach(function(j){var li=document.createElement("li"),b=document.createElement("b");b.textContent="New request #"+j.id+": "+j.name;li.appendChild(b);li.appendChild(document.createTextNode(j.opt));
-    var r=document.createElement("div");r.className="ar";
-    [["Allow",1],["Decline",0]].forEach(function(a){var x=document.createElement("button");x.textContent=a[0];x.className=a[1]?"yes":"no";x.onclick=function(){decide(j.id,!!a[1])};r.appendChild(x)});
-    li.appendChild(r);ul.appendChild(li)});
-  $("oc").textContent=q.length?q.length+" request"+(q.length>1?"s":"")+" waiting for your permission":"No requests waiting";
+var CFG={apiKey:"AIzaSyCWu1ZI59EpOWPEM6-7M8FPPN_4nZ-7Mq0",authDomain:"paperdrop-e7633.firebaseapp.com",projectId:"paperdrop-e7633",appId:"1:44079175233:web:aaf84dfee34fc5438058c0"};
+var OWNER_EMAIL="owner@paperdrop.com";
+var ready=CFG.apiKey!=="PASTE_HERE",db,auth,mine=null,unsubC,unsubO,opoll;
+if(ready){firebase.initializeApp(CFG);db=firebase.firestore();auth=firebase.auth()}else{$("setup").hidden=false}
+function decide(id,ok){db.collection("orders").doc(id).update({status:ok?"allowed":"declined"})}
+function tsd(j){return j.ts&&j.ts.toDate?j.ts.toDate():new Date()}
+function mkb(t,c,fn){var x=document.createElement("button");x.textContent=t;x.className=c;x.onclick=fn;return x}
+function tag(t,g){var x=document.createElement("span");x.className="tag"+(g?" g":"");x.textContent=t;return x}
+function liFor(d,j,pend){var li=document.createElement("li"),b=document.createElement("b"),a=document.createElement("div"),f=document.createElement("div"),who=[j.cname,j.phone].filter(Boolean).join(" · ");
+  b.textContent=(pend?"New request #":"#")+d.id.slice(0,4).toUpperCase()+(who?": "+who:"");li.appendChild(b);
+  f.textContent=j.files?j.files.map(function(x){return x.name+" (pages "+x.range+", ×"+x.copies+")"}).join("; "):j.name;li.appendChild(f);
+  a.textContent=j.opt;li.appendChild(a);return li}
+function oRender(docs){
+  var rq=$("oq"),hs=$("oh"),pend=[],today=new Date().toDateString(),got=0,due=0,n=0;rq.innerHTML="";hs.innerHTML="";
+  docs.forEach(function(d){var j=d.data();
+    if(j.status==="pending"){pend.unshift(d);return}
+    if(j.status!=="declined"&&tsd(j).toDateString()===today){n++;if(j.paid)got+=j.amount||0;else due+=j.amount||0}
+    var li=liFor(d,j,false),t=document.createElement("div");
+    t.appendChild(tag(j.status==="printed"?"Printed":j.status==="declined"?"Declined":"Accepted",j.status==="printed"));
+    if(j.status!=="declined")t.appendChild(tag(j.paid?"Paid":"Payment pending",j.paid));
+    t.appendChild(document.createTextNode(tsd(j).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})));
+    li.insertBefore(t,li.children[1]);
+    if(j.status!=="declined"&&(j.status!=="printed"||!j.paid)){var r=document.createElement("div");r.className="ar";
+      if(j.status!=="printed")r.appendChild(mkb("Mark printed","mk",function(){db.collection("orders").doc(d.id).update({status:"printed"})}));
+      if(!j.paid)r.appendChild(mkb("Payment received","yes",function(){db.collection("orders").doc(d.id).update({paid:true})}));
+      li.appendChild(r)}
+    hs.appendChild(li)});
+  pend.forEach(function(d){var j=d.data(),li=liFor(d,j,true),r=document.createElement("div");r.className="ar";
+    [["Allow",1],["Decline",0]].forEach(function(a){r.appendChild(mkb(a[0],a[1]?"yes":"no",function(){decide(d.id,!!a[1])}))});
+    li.appendChild(r);rq.appendChild(li)});
+  $("oc").textContent=pend.length?pend.length+" request"+(pend.length>1?"s":"")+" waiting for your permission":"No requests waiting";
+  var e=$("oe"),ed=document.createElement("div"),s1=document.createElement("small"),bb=document.createElement("b"),s2=document.createElement("small");
+  e.innerHTML="";ed.className="earn";s1.textContent="Today's earnings (payment received)";bb.textContent=fmt(got);
+  s2.textContent=fmt(due)+" still to collect · "+n+" order"+(n===1?"":"s");
+  ed.appendChild(s1);ed.appendChild(bb);ed.appendChild(s2);e.appendChild(ed);
 }
 $("n2").onclick=function(){
-  var id=ld("qp_tok",14);sv("qp_tok",id+1);
-  mine={id:id,name:file.name,opt:sel.color+", "+sel.sides+", "+sel.pay+", "+pages+" pg, "+money()};
-  var q=waiting();q.push(mine);sv("qp_q",q);
-  $("wsum").textContent=mine.opt;$("wait").hidden=false;$("ok").hidden=true;$("no").hidden=true;
-  show("p5");render();clearInterval(poll);poll=setInterval(render,1000);
+  if(!ready)return;
+  var cn=$("cn").value.trim(),cp=$("cp").value.trim();
+  if(!cn&&!cp){$("e4").textContent="Please enter your name or phone number.";return}
+  if(cp&&cp.replace(/\D/g,"").length<7){$("e4").textContent="That phone number looks too short.";return}
+  $("e4").textContent="";$("n2").disabled=true;
+  if("Notification" in window&&Notification.permission==="default"){try{Notification.requestPermission()}catch(x){}}
+  var amt=total();
+  var o={name:files.map(function(F){return F.f.name}).join(", "),
+    files:files.map(function(F){return{name:F.f.name,range:F.range.trim()||"all",pages:cnt(F),copies:F.copies}}),
+    color:sel.color,sides:sel.sides,size:sel.size,pay:sel.pay,cname:cn,phone:cp,amount:amt,paid:false,
+    opt:sel.color+", "+sel.sides+", "+sel.size+", "+sheets()+" pg, "+sel.pay+", "+fmt(amt),
+    status:"pending",ts:firebase.firestore.FieldValue.serverTimestamp()};
+  db.collection("orders").add(o).then(function(ref){
+    $("n2").disabled=false;mine=ref.id;
+    $("wsum").textContent=o.opt;$("wait").hidden=false;$("ok").hidden=true;$("no").hidden=true;
+    $("pos").textContent="Order #"+ref.id.slice(0,4).toUpperCase();
+    show("p5");
+    unsubC=ref.onSnapshot(function(s){var d=s.data();if(!d)return;
+      if(d.status==="declined"){$("wait").hidden=true;$("no").hidden=false;unsubC()}
+      else if(d.status==="allowed"||d.status==="printed"){var rd=d.status==="printed";
+        $("wait").hidden=true;$("ok").hidden=false;
+        $("okspin").style.display=rd?"none":"";$("okdone").style.display=rd?"":"none";$("again").style.display=rd?"":"none";
+        $("okh").textContent=rd?"Your printout is ready!":"Order accepted";
+        $("nextq").textContent=rd?"Please collect it at the counter."+(d.paid?"":" Payment due: "+fmt(d.amount)+" ("+d.pay+")."):"The shop is printing it. We will let you know when it is ready.";
+        if(rd){notify("Your printout is ready","Order #"+ref.id.slice(0,4).toUpperCase()+" is ready at the counter.");unsubC()}}});
+  }).catch(function(){$("n2").disabled=false;$("e4").textContent="Could not send the order. Check your internet and try again."});
 };
 $("rc").onclick=function(){$("lk").hidden=true;show("p1")};
 $("ro").onclick=function(){$("lk").hidden=false;$("pw").value="";$("pe").textContent="";$("pw").focus()};
-$("pgo").onclick=function(){if($("pw").value===PASS){$("lk").hidden=true;show("p6");oRender();clearInterval(opoll);opoll=setInterval(oRender,1000)}else{$("pe").textContent="Wrong password. Try again."}};
+$("pgo").onclick=function(){
+  if(!ready)return;
+  auth.signInWithEmailAndPassword(OWNER_EMAIL,$("pw").value).then(function(){
+    $("lk").hidden=true;show("p6");
+    unsubO=db.collection("orders").orderBy("ts","desc").limit(150).onSnapshot(function(snap){oRender(snap.docs)},function(){$("oc").textContent="Could not load orders."});
+  }).catch(function(){$("pe").textContent="Wrong password. Try again."});
+};
 $("pw").onkeydown=function(e){if(e.key==="Enter")$("pgo").click()};
 $("again2").onclick=function(){$("again").click()};
-$("olog").onclick=function(){show("p0")};
-$("again").onclick=function(){file=null;inp.value="";drop.classList.remove("has");
-  $("dtxt").textContent="Drop your file here";$("dsub").textContent="or tap to choose a file";
-  $("n1").disabled=true;$("n1").classList.remove("ready");show("p1")};
+$("olog").onclick=function(){if(unsubO)unsubO();if(auth)auth.signOut();show("p0")};
+$("again").onclick=function(){files=[];inp.value="";renderFl();document.title="PaperDrop";show("p1")};
 show("p0");
 </script>
 </body>
