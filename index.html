@@ -109,6 +109,15 @@ main{max-width:430px;min-height:100vh;background:var(--bg);padding:0 18px 28px;p
   </div>
 </section>
 
+<section class="page" id="pc">
+  <h1>Your details</h1>
+  <p class="sub">Enter your name or phone number so the shop can find your order.</p>
+  <input class="fld" id="cn" type="text" placeholder="Your name" autocomplete="name" aria-label="Your name">
+  <input class="fld" id="cp" type="tel" placeholder="Phone number" autocomplete="tel" aria-label="Phone number">
+  <p class="err center" id="ec" role="alert"></p>
+  <button class="next ready" id="ngo">Continue</button>
+</section>
+
 <section class="page" id="p1">
   <h1>New print</h1>
   <p class="sub">Drop one or more files to start your printout.</p>
@@ -167,10 +176,6 @@ main{max-width:430px;min-height:100vh;background:var(--bg);padding:0 18px 28px;p
     <a id="upay" href="#">Open GPay / UPI app</a>
     <p class="sum">Pay first, then tap Proceed.</p>
   </div>
-  <h2>Your details</h2>
-  <input class="fld" id="cn" type="text" placeholder="Your name" autocomplete="name" aria-label="Your name">
-  <input class="fld" id="cp" type="tel" placeholder="Phone number" autocomplete="tel" aria-label="Phone number">
-  <p class="sum">Enter your name or phone number so the shop can find your order.</p>
   <h2 id="ptot"></h2>
   <p class="err center" id="e4" role="alert"></p>
   <button class="next ready" id="n2">Proceed</button>
@@ -213,8 +218,8 @@ main{max-width:430px;min-height:100vh;background:var(--bg);padding:0 18px 28px;p
 var UPI_ID="PASTE_UPI_ID",SHOP_NAME="PaperDrop",SIZES={A4:1,A3:2,Legal:1.5};
 var files=[],sel={color:"Colour",sides:"Single side",pay:"Cash",size:"A4"},price={color:5,sides:1},queue=[],mine=null,tok=14,timer;
 function $(i){return document.getElementById(i)}
-var steps={p1:1,p2:2,p3:3,p4:4,p5:5},prev={p1:"p0",p2:"p1",p3:"p2",p4:"p3",p6:"p0"};
-function show(p){if(p!=="p6")clearInterval(opoll);["p0","p1","p2","p3","p4","p5","p6"].forEach(function(x){$(x).classList.toggle("on",x===p)});$("step").textContent=steps[p]?"Step "+steps[p]+" of 5":"";$("bar").style.width=((steps[p]||0)*20)+"%";$("back").hidden=!prev[p];$("back").dataset.to=prev[p]||"";window.scrollTo(0,0)}
+var steps={pc:1,p1:2,p2:3,p3:4,p4:5,p5:6},prev={pc:"p0",p1:"pc",p2:"p1",p3:"p2",p4:"p3",p6:"p0"};
+function show(p){if(p!=="p6")clearInterval(opoll);["p0","pc","p1","p2","p3","p4","p5","p6"].forEach(function(x){$(x).classList.toggle("on",x===p)});$("step").textContent=steps[p]?"Step "+steps[p]+" of 6":"";$("bar").style.width=((steps[p]||0)*(100/6))+"%";$("back").hidden=!prev[p];$("back").dataset.to=prev[p]||"";window.scrollTo(0,0)}
 $("back").onclick=function(){show($("back").dataset.to)};
 $("n2a").onclick=function(){fcRender();show("p3")};
 $("n3").onclick=function(){if(files.some(function(F){return cnt(F)<0})){$("e3").textContent="Please fix the page range shown in red.";return}$("e3").textContent="";show("p4");payUI()};
@@ -343,7 +348,13 @@ $("n2").onclick=function(){
         if(rd){notify("Your printout is ready","Order #"+ref.id.slice(0,4).toUpperCase()+" is ready at the counter.");unsubC()}}});
   }).catch(function(){$("n2").disabled=false;$("e4").textContent="Could not send the order. Check your internet and try again."});
 };
-$("rc").onclick=function(){$("lk").hidden=true;show("p1")};
+$("rc").onclick=function(){$("lk").hidden=true;$("ec").textContent="";show("pc")};
+$("ngo").onclick=function(){
+  var cn=$("cn").value.trim(),cp=$("cp").value.trim();
+  if(!cn&&!cp){$("ec").textContent="Please enter your name or phone number.";return}
+  if(cp&&cp.replace(/\D/g,"").length<7){$("ec").textContent="That phone number looks too short.";return}
+  $("ec").textContent="";show("p1")
+};
 $("ro").onclick=function(){$("lk").hidden=false;$("pw").value="";$("pe").textContent="";$("pw").focus()};
 $("pgo").onclick=function(){
   if(!ready)return;
